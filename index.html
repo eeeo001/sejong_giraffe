@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시계탑 기린 🦒</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fffdf7;
+      color: #2c2c2a;
+      min-height: 100vh;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 1.5rem; }
+    .header { text-align: center; margin-bottom: 1.5rem; }
+    .header .logo { font-size: 48px; margin-bottom: 8px; }
+    .header h1 { font-size: 22px; font-weight: 600; color: #2c2c2a; }
+    .header p { font-size: 14px; color: #888780; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+    .tab { flex: 1; padding: 10px; background: #f1efe8; border: 1px solid #d3d1c7; border-radius: 10px; font-size: 14px; cursor: pointer; color: #5f5e5a; transition: all 0.15s; }
+    .tab.active { background: #fff; border-color: #888780; color: #2c2c2a; font-weight: 600; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .giraffe-area { text-align: center; margin-bottom: 1.5rem; }
+    .giraffe-svg { width: 180px; height: 220px; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+    .status-card { background: #f1efe8; border-radius: 10px; padding: 10px 14px; }
+    .status-label { font-size: 12px; color: #888780; margin-bottom: 6px; }
+    .bar-track { height: 8px; background: #d3d1c7; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+    .bar-hunger { background: #EF9F27; }
+    .bar-happy { background: #5DCAA5; }
+    .bar-val { font-size: 13px; font-weight: 500; color: #2c2c2a; margin-top: 4px; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .action-btn { padding: 14px 8px; background: #fff; border: 1px solid #d3d1c7; border-radius: 12px; font-size: 14px; cursor: pointer; color: #2c2c2a; text-align: center; transition: all 0.15s; }
+    .action-btn:hover { background: #f1efe8; border-color: #888780; }
+    .action-btn:active { transform: scale(0.97); }
+    .action-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+    .reaction-box { margin-top: 1rem; min-height: 44px; text-align: center; font-size: 14px; color: #5f5e5a; padding: 12px; background: #f1efe8; border-radius: 10px; line-height: 1.6; }
+    .board-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .board-title { font-size: 16px; font-weight: 600; }
+    .write-area { background: #fff; border: 1px solid #d3d1c7; border-radius: 12px; padding: 14px; margin-bottom: 1rem; }
+    .write-input { width: 100%; border: 1px solid #d3d1c7; border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #f1efe8; color: #2c2c2a; margin-bottom: 8px; font-family: inherit; resize: none; }
+    .write-input:focus { outline: none; border-color: #888780; }
+    .write-row { display: flex; gap: 8px; }
+    .nick-input { flex: 1; border: 1px solid #d3d1c7; border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #f1efe8; color: #2c2c2a; font-family: inherit; }
+    .nick-input:focus { outline: none; border-color: #888780; }
+    .submit-btn { padding: 8px 18px; background: #EF9F27; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; color: #fff; font-family: inherit; font-weight: 600; }
+    .submit-btn:hover { background: #BA7517; }
+    .post { background: #fff; border: 1px solid #d3d1c7; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+    .post-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .post-nick { font-size: 13px; font-weight: 600; color: #2c2c2a; }
+    .post-time { font-size: 12px; color: #888780; }
+    .post-badge { font-size: 11px; background: #E1F5EE; color: #0F6E56; padding: 2px 7px; border-radius: 99px; }
+    .post-body { font-size: 14px; color: #2c2c2a; line-height: 1.6; }
+    .like-btn { margin-top: 8px; font-size: 12px; color: #888780; cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; }
+    .like-btn:hover { color: #2c2c2a; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">🦒</div>
+    <h1>시계탑 기린</h1>
+    <p>시계탑에 사는 우리 학교 마스코트</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('giraffe')">🦒 기린이</button>
+    <button class="tab" onclick="switchTab('board')">📋 게시판</button>
+  </div>
+  <div id="tab-giraffe" class="section active">
+    <div class="giraffe-area">
+      <svg class="giraffe-svg" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="90" cy="175" rx="38" ry="22" fill="#EF9F27" opacity="0.2"/>
+        <rect x="62" y="155" width="14" height="40" rx="7" fill="#EF9F27"/>
+        <rect x="82" y="160" width="14" height="40" rx="7" fill="#EF9F27"/>
+        <rect x="100" y="155" width="14" height="40" rx="7" fill="#EF9F27"/>
+        <rect x="120" y="160" width="14" height="40" rx="7" fill="#EF9F27"/>
+        <ellipse cx="94" cy="152" rx="36" ry="22" fill="#FAC775"/>
+        <rect x="68" y="60" width="18" height="95" rx="9" fill="#EF9F27"/>
+        <ellipse cx="72" cy="58" rx="26" ry="22" fill="#FAC775"/>
+        <ellipse cx="72" cy="54" rx="20" ry="18" fill="#FAC775"/>
+        <circle cx="65" cy="48" r="4" fill="#2C2C2A"/>
+        <circle cx="66.5" cy="46.5" r="1.5" fill="white"/>
+        <ellipse cx="60" cy="42" rx="3" ry="6" fill="#BA7517" opacity="0.8"/>
+        <ellipse cx="70" cy="40" rx="3" ry="6" fill="#BA7517" opacity="0.8"/>
+        <ellipse cx="80" cy="48" rx="10" ry="6" fill="#FAC775"/>
+        <rect x="55" y="60" width="10" height="28" rx="5" fill="#EF9F27"/>
+        <ellipse cx="60" cy="90" rx="8" ry="5" fill="#FAC775"/>
+        <circle cx="90" cy="95" r="4" fill="#BA7517" opacity="0.5"/>
+        <circle cx="78" cy="110" r="5" fill="#BA7517" opacity="0.5"/>
+        <circle cx="100" cy="105" r="3.5" fill="#BA7517" opacity="0.5"/>
+        <circle cx="85" cy="125" r="4" fill="#BA7517" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="status-grid">
+      <div class="status-card">
+        <div class="status-label">🌿 배고픔</div>
+        <div class="bar-track"><div class="bar-fill bar-hunger" id="hunger-bar" style="width:60%"></div></div>
+        <div class="bar-val" id="hunger-val">60 / 100</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">😊 행복도</div>
+        <div class="bar-track"><div class="bar-fill bar-happy" id="happy-bar" style="width:75%"></div></div>
+        <div class="bar-val" id="happy-val">75 / 100</div>
+      </div>
+    </div>
+    <div class="action-grid">
+      <button class="action-btn" onclick="feedGiraffe()"><span class="action-icon">🥬</span>밥 주기</button>
+      <button class="action-btn" onclick="lickProf()"><span class="action-icon">👨‍🏫</span>교수님 머리 핥기</button>
+      <button class="action-btn" onclick="petGiraffe()"><span class="action-icon">🤗</span>쓰다듬기</button>
+      <button class="action-btn" onclick="playGiraffe()"><span class="action-icon">⚽</span>같이 놀기</button>
+    </div>
+    <div class="reaction-box" id="reaction">기린이가 시계탑에서 내려다보고 있어요 👀</div>
+  </div>
+  <div id="tab-board" class="section">
+    <div class="board-header">
+      <span class="board-title">기린이 게시판</span>
+      <span style="font-size:13px; color:#888780" id="post-count">3개의 글</span>
+    </div>
+    <div class="write-area">
+      <textarea class="write-input" id="post-content" rows="3" placeholder="기린이에게 하고 싶은 말, 오늘의 학교 이야기 등 자유롭게 써주세요!"></textarea>
+      <div class="write-row">
+        <input class="nick-input" id="post-nick" type="text" placeholder="닉네임 (예: 공대생, 도서관요정...)">
+        <button class="submit-btn" onclick="submitPost()">올리기</button>
+      </div>
+    </div>
+    <div id="posts-list"></div>
+  </div>
+</div>
+<script>
+  let hunger = 60, happy = 75;
+  const reactions = {
+    feed: ["기린이가 아카시아 잎을 맛있게 먹어요 😋","냠냠냠... 감사합니다! 배부르다냥~ 아니 냥이 아니라 기린이!","와 맛있다! 밥 더 줘요 (눈빛)","기린이 배고팠는지 순식간에 다 먹었어요 ㅋㅋ","감사히 먹겠습니다 🙏 (기린 특유의 느린 씹기 시작)"],
+    lick: ["교수님: 어... 이게 무슨... 어...? 🤯","기린이가 형사학 교수님 머리를 핥았습니다. 교수님 시험 면제 협상 중...","통계학 교수님이 기린 침으로 포마드 하셨습니다 💈","교수님이 놀라서 A+ 주기로 하셨다는 소문이...","기린이가 교양 교수님 머리를 핥았어요. 교수님 표정: 😶","화학과 교수님: 이게 혹시 실험의 일부인가...?","기린이가 가장 높은 사람부터 찾고 있어요 🦒"],
+    pet: ["기린이 눈이 촉촉해졌어요 🥹","기린이가 목을 낮춰 쓰다듬어 달라고 해요!","기린이: 이렇게 대학생활도 좋은거구나...","기린이가 좋아서 꼬리를 흔들어요 (기린도 꼬리 있어요!)","기린이 행복지수 + 무한대 ✨"],
+    play: ["기린이가 시계탑에서 내려왔어요! (전교생 경악)","기린이랑 공 차기... 근데 기린이 발이 너무 커서 공이 안 보임","기린이가 달리기 시작했어요 🏃 운동장 두 바퀴","기린이가 같이 놀아줘서 너무 행복해요 🥰","오늘의 행사: 기린이와 함께하는 체육대회 (기린팀 압승)"]
+  };
+  function updateBars() {
+    hunger = Math.max(0, Math.min(100, hunger));
+    happy = Math.max(0, Math.min(100, happy));
+    document.getElementById('hunger-bar').style.width = hunger + '%';
+    document.getElementById('happy-bar').style.width = happy + '%';
+    document.getElementById('hunger-val').textContent = Math.round(hunger) + ' / 100';
+    document.getElementById('happy-val').textContent = Math.round(happy) + ' / 100';
+  }
+  function react(type) {
+    const arr = reactions[type];
+    const msg = arr[Math.floor(Math.random() * arr.length)];
+    const box = document.getElementById('reaction');
+    box.style.opacity = '0';
+    setTimeout(() => { box.textContent = msg; box.style.transition = 'opacity 0.3s'; box.style.opacity = '1'; }, 150);
+  }
+  function feedGiraffe() { hunger = Math.min(100, hunger + 20); happy = Math.min(100, happy + 5); updateBars(); react('feed'); }
+  function lickProf() { happy = Math.min(100, happy + 15); updateBars(); react('lick'); }
+  function petGiraffe() { happy = Math.min(100, happy + 18); updateBars(); react('pet'); }
+  function playGiraffe() { hunger = Math.max(0, hunger - 10); happy = Math.min(100, happy + 20); updateBars(); react('play'); }
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['giraffe','board'][i] === tab));
+    document.getElementById('tab-giraffe').classList.toggle('active', tab === 'giraffe');
+    document.getElementById('tab-board').classList.toggle('active', tab === 'board');
+  }
+  let posts = [
+    { nick: "익명의공대생", time: "10분 전", body: "오늘 시험 망했는데 기린이 보니까 위로됨... 기린아 같이 울자", likes: 24 },
+    { nick: "도서관요정", time: "1시간 전", body: "기린이 시계탑에서 내려다보는거 진짜 학교 다니는 이유 중 하나임", likes: 41 },
+    { nick: "과대표", time: "어제", body: "기린이가 교수님 머리 핥았다는 목격담 들음ㅋㅋㅋ 진짜임?", likes: 88 }
+  ];
+  function renderPosts() {
+    document.getElementById('post-count').textContent = posts.length + '개의 글';
+    document.getElementById('posts-list').innerHTML = posts.map((p, i) => `
+      <div class="post">
+        <div class="post-meta">
+          <span class="post-nick">${p.nick}</span>
+          <span class="post-time">${p.time}</span>
+          ${p.isNew ? '<span class="post-badge">new</span>' : ''}
+        </div>
+        <div class="post-body">${p.body}</div>
+        <button class="like-btn" onclick="likePost(${i})">❤️ ${p.likes}</button>
+      </div>
+    `).join('');
+  }
+  function likePost(i) { posts[i].likes++; renderPosts(); }
+  function submitPost() {
+    const content = document.getElementById('post-content').value.trim();
+    const nick = document.getElementById('post-nick').value.trim() || '익명';
+    if (!content) return;
+    posts.unshift({ nick, time: '방금', body: content, likes: 0, isNew: true });
+    document.getElementById('post-content').value = '';
+    renderPosts();
+  }
+  renderPosts();
+</script>
+</body>
+</html>
